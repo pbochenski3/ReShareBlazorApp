@@ -5172,7 +5172,6 @@ textarea.details-report-input {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
-        }
 /* ---- Tryb ciemny: zgłoszenia i okienko potwierdzenia ---- */
 :where([data-theme="dark"]) :is(.report-item, .confirm-modal, .details-report) {
     background-color: var(--surface);
@@ -5182,7 +5181,6 @@ textarea.details-report-input {
     background-color: var(--surface);
     color: var(--ink);
 }
-        }
 
 /* Ekran blokady użytkownika */
 .user-blocked-screen {
@@ -5317,7 +5315,6 @@ textarea.details-report-input {
     background: #fef3c7;
     color: #78350f;
 }
-        }
 /* ---------- Licznik odratowanych rzeczy (strona główna) ---------- */
 .saved-counter {
     display: flex;
@@ -5980,3 +5977,30 @@ textarea.details-report-input {
         white-space: pre-wrap;
         overflow-wrap: anywhere;
     }
+
+/* ---------- Puste stany (brak ogłoszeń) ---------- */
+.home-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+    padding: 36px 20px;
+    border: 1px dashed #cfd8d8;
+    border-radius: 16px;
+    background: var(--surface, #fff);
+    color: var(--muted, #5b6678);
+}
+
+.home-empty strong {
+    font-size: 1.1rem;
+    color: var(--ink, #0f172a);
+}
+
+.home-empty .home-btn {
+    margin-top: 8px;
+}
+
+:where([data-theme="dark"]) .home-empty {
+    border-color: #2f3a46;
+}

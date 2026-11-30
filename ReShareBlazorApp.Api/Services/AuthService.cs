@@ -59,7 +59,7 @@ namespace ReShareBlazorApp.Api.Services
             {
                 await _emailSender.SendAsync(
                     request.Email,
-                    "Kod rejestracji - ODDAJ DALEJ",
+                    "Kod rejestracji - PODAJ DALEJ",
                     EmailStyle.RegistrationCode(request.UserName, code));
             }
             catch (Exception exception)
@@ -193,7 +193,7 @@ namespace ReShareBlazorApp.Api.Services
 
             try
             {
-                await _emailSender.SendAsync(user.Email, "Zmiana hasła - ODDAJ DALEJ", body);
+                await _emailSender.SendAsync(user.Email, "Zmiana hasła - PODAJ DALEJ", body);
             }
             catch (Exception ex)
             {
