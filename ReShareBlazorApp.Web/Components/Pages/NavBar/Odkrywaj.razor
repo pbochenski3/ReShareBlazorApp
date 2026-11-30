@@ -10,7 +10,7 @@
 @inject ProductApiService productApi
 @inject NavigationManager Navigation
 
-<PageTitle>@pageTitle – ODDAJ DALEJ</PageTitle>
+<PageTitle>@pageTitle – PODAJ DALEJ</PageTitle>
 
 <PageHeader Title="@pageTitle"
             Subtitle="@pageSubtitle" />
@@ -144,9 +144,12 @@
             <div>
                 <h2>Wyniki wyszukiwania</h2>
 
-                <p class="page-count">
-                    Znaleziono @FilteredProducts.Count ogłoszeń
-                </p>
+                @if (productsLoaded)
+                {
+                    <p class="page-count">
+                        Znaleziono @FilteredProducts.Count ogłoszeń
+                    </p>
+                }
             </div>
         </div>
 
@@ -156,7 +159,14 @@
         }
         else if (!FilteredProducts.Any())
         {
-            <p>Nie znaleziono ogłoszeń spełniających kryteria wyszukiwania.</p>
+            <div class="home-empty">
+                <strong>@(HasActiveFilters ? "Nie znaleziono ogłoszeń spełniających kryteria wyszukiwania" : "Nie dodano jeszcze ogłoszeń")</strong>
+                <span>@(HasActiveFilters ? "Spróbuj zmienić lub wyczyścić filtry." : "Gdy tylko ktoś doda ogłoszenie, pojawi się ono tutaj.")</span>
+                @if (HasActiveFilters)
+                {
+                    <a class="home-btn home-btn-outline" href="/odkrywaj">Wyczyść filtry</a>
+                }
+            </div>
         }
         else
         {
@@ -169,7 +179,7 @@
                                  Type="@product.Type"
                                   Price="@($"{product.Price:0.##} zł")"
                                  Location="@product.City"
-                                 Term="@product.ExpiresAt.ToString("HH:mm")"
+                                 Term="@product.ExpiresAt.ToString("dd.MM.yyyy HH:mm")"
                                  Published="@product.AddedAt.ToString("dd.MM.yyyy HH:mm")"
                                  Link="@product.ProductId"
                                  ImageUrl="@(product.ImageIds.Count > 0 ? "/images/" + product.ImageIds[0] : null)" />
@@ -368,6 +378,15 @@
     }
 
     private List<ProductDTO> FilteredProducts => ProductsList;
+
+    private bool HasActiveFilters =>
+        !string.IsNullOrWhiteSpace(searchText) ||
+        !string.IsNullOrWhiteSpace(selectedCategory) ||
+        !string.IsNullOrWhiteSpace(selectedCondition) ||
+        !string.IsNullOrWhiteSpace(selectedType) ||
+        !string.IsNullOrWhiteSpace(locationFilter) ||
+        !string.IsNullOrWhiteSpace(cenaMin) ||
+        !string.IsNullOrWhiteSpace(cenaMax);
 
     private string GetCategoryName(ProductCategory category)
     {

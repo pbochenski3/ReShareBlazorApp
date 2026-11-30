@@ -26,6 +26,8 @@ namespace ReShareBlazorApp.Api.Services
             var port = int.TryParse(_config["EmailSettings:SmtpPort"], out var p) ? p : 587;
             var sender = _config["EmailSettings:SenderEmail"];
             var password = _config["EmailSettings:SenderPassword"];
+            var fromEmail = _config["EmailSettings:FromEmail"];
+            var senderName = _config["EmailSettings:SenderName"];
 
             var notConfigured =
                 string.IsNullOrWhiteSpace(server) ||
@@ -60,7 +62,9 @@ namespace ReShareBlazorApp.Api.Services
 
             using var message = new MailMessage
             {
-                From = new MailAddress(sender, "ODDAJ DALEJ"),
+                From = new MailAddress(
+                    string.IsNullOrWhiteSpace(fromEmail) ? sender : fromEmail,
+                    string.IsNullOrWhiteSpace(senderName) ? "Podaj Dalej" : senderName),
                 Subject = subject,
                 Body = htmlBody,
                 IsBodyHtml = true

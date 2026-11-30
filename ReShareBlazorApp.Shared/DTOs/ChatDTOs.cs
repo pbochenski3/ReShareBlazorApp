@@ -8,7 +8,7 @@ public static class ChatConstants
     public const int MaxMessageLength = 2000;
     public const int MaxAdminReplyLength = 1500;
     public const string HubPath = "/hubs/chat";
-    public const string SupportDisplayName = "Administracja ODDAJ DALEJ";
+    public const string SupportDisplayName = "Administracja PODAJ DALEJ";
 }
 
 public class ChatMessageDTO

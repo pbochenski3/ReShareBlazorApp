@@ -349,7 +349,7 @@ namespace ReShareBlazorApp.Api.Controllers
                 WebUtility.HtmlEncode(value).Replace("\r\n", "<br/>").Replace("\n", "<br/>");
 
             return $@"<div style=""font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#0f172a;"">
-  <h2 style=""color:#097171;margin:0 0 16px;"">ODDAJ DALEJ</h2>
+  <h2 style=""color:#097171;margin:0 0 16px;"">PODAJ DALEJ</h2>
   <p>Cześć <strong>{Html(recipientName)}</strong>,</p>
   <p style=""line-height:1.6;"">{Html(reply)}</p>
   <hr style=""border:none;border-top:1px solid #e3e8ea;margin:24px 0;"" />

@@ -7,6 +7,20 @@
             <h2 class="home-section-title">Najnowsze okazje</h2>
         </div>
 
+        @if (!loaded)
+        {
+            <p class="home-empty">Ładowanie ogłoszeń...</p>
+        }
+        else if (ProductsList.Count == 0)
+        {
+            <div class="home-empty">
+                <strong>Nie dodano jeszcze ogłoszeń</strong>
+                <span>Bądź pierwszą osobą, która coś doda!</span>
+                <a class="home-btn home-btn-primary" href="/dodaj-ogloszenie">Dodaj ogłoszenie</a>
+            </div>
+        }
+        else
+        {
         <div class="home-cards">
             @foreach (var product in ProductsList)
             {
@@ -26,13 +40,24 @@
         <div class="home-section-footer">
             <a class="home-btn home-btn-outline" href="/odkrywaj">Zobacz wszystkie oferty</a>
         </div>
+        }
     </div>
 </section>
 @code
 {
     public List<ProductDTO> ProductsList { get; set; } = new();
+    private bool loaded;
+
     protected override async Task OnInitializedAsync()
     {
-        ProductsList = await productApi.GetProductsAsync() ?? new List<ProductDTO>();
+        try
+        {
+            ProductsList = await productApi.GetProductsAsync() ?? new List<ProductDTO>();
+        }
+        catch
+        {
+            ProductsList = new List<ProductDTO>();
+        }
+        loaded = true;
     }
 }

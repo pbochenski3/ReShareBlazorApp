@@ -33,7 +33,7 @@ public static class EmailStyle
         var content = $@"
             <p style=""margin:0 0 14px;font-size:15px;"">Cześć <strong>{name}</strong>,</p>
             <p style=""margin:0;font-size:15px;line-height:1.5;color:#475569;"">
-                Twoje konto zostało pomyślnie utworzone. Możesz już dodawać ogłoszenia i korzystać z platformy ODDAJ DALEJ.
+                Twoje konto zostało pomyślnie utworzone. Możesz już dodawać ogłoszenia i korzystać z platformy PODAJ DALEJ.
             </p>";
 
         return WrapInLayout("Witamy na platformie", content);
@@ -86,7 +86,7 @@ public static class EmailStyle
 <body style=""margin:0;padding:24px;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;color:#1e293b;"">
     <div style=""max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e2e8f0;"">
         <div style=""background:{BrandColor};padding:24px;text-align:center;color:#ffffff;"">
-            <h1 style=""margin:0;font-size:22px;"">ODDAJ DALEJ</h1>
+            <h1 style=""margin:0;font-size:22px;"">PODAJ DALEJ</h1>
             <p style=""margin:6px 0 0;font-size:13px;opacity:0.9;"">{WebUtility.HtmlEncode(subtitle)}</p>
         </div>
         <div style=""padding:28px;"">
