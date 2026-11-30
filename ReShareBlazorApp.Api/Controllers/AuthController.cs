@@ -133,6 +133,8 @@ namespace ReShareBlazorApp.Api.Controllers
         public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest request)
         {
             await _authService.SendPasswordResetAsync(request.Email);
+            await _activityLogger.LogAsync((int?)null, request.Email, ActivityActions.PasswordResetRequested,
+                "Poproszono o link do zmiany hasła", "User", null);
             // Zawsze ta sama odpowiedź - nie zdradzamy, czy konto istnieje.
             return Ok(new
             {
@@ -148,6 +150,8 @@ namespace ReShareBlazorApp.Api.Controllers
             {
                 return BadRequest(new { Message = error });
             }
+            await _activityLogger.LogAsync((int?)null, request.Email, ActivityActions.PasswordChanged,
+                "Zmieniono hasło przez link resetujący", "User", null);
             return Ok(new { Message = "Hasło zostało zmienione." });
         }
     }

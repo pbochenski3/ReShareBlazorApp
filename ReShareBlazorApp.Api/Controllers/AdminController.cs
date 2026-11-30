@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -538,6 +538,10 @@ namespace ReShareBlazorApp.Api.Controllers
 
             await _context.SaveChangesAsync();
 
+            await _activityLogger.LogAsync(User, ActivityActions.AdminUserTempBlocked,
+                $"Tymczasowo zablokowano użytkownika {user.UserName} (id: {id}) do {targetDate.ToLocalTime():dd.MM.yyyy HH:mm}",
+                "User", id);
+
             return Ok(new { lockoutEnd = user.LockoutEnd });
         }
 
@@ -557,6 +561,9 @@ namespace ReShareBlazorApp.Api.Controllers
 
             await _context.SaveChangesAsync();
 
+            await _activityLogger.LogAsync(User, ActivityActions.AdminUserUnblocked,
+                $"Odblokowano użytkownika {user.UserName} (id: {id})", "User", id);
+
             return Ok();
         }
 
@@ -575,6 +582,11 @@ namespace ReShareBlazorApp.Api.Controllers
                 ? "Twoje konto narusza zasady serwisu. W przypadku dalszych naruszeń regulaminu zostanie zablokowane."
                 : request.Message.Trim();
 
+            if (user.WarningMessage.Length > 1000)
+            {
+                user.WarningMessage = user.WarningMessage[..1000];
+            }
+
             await _context.SaveChangesAsync();
 
             try
@@ -591,6 +603,9 @@ namespace ReShareBlazorApp.Api.Controllers
                     "Nie udało się utworzyć powiadomienia o ostrzeżeniu dla użytkownika {UserId}",
                     user.Id);
             }
+
+            await _activityLogger.LogAsync(User, ActivityActions.AdminUserWarned,
+                $"Wysłano ostrzeżenie użytkownikowi {user.UserName} (id: {id})", "User", id);
 
             return Ok(new { warningMessage = user.WarningMessage });
         }
@@ -609,6 +624,9 @@ namespace ReShareBlazorApp.Api.Controllers
             user.WarningMessage = null;
 
             await _context.SaveChangesAsync();
+
+            await _activityLogger.LogAsync(User, ActivityActions.AdminWarningCleared,
+                $"Usunięto ostrzeżenie użytkownika {user.UserName} (id: {id})", "User", id);
 
             return Ok();
         }
@@ -647,6 +665,9 @@ namespace ReShareBlazorApp.Api.Controllers
             }
 
             await _context.SaveChangesAsync();
+
+            await _activityLogger.LogAsync(User, ActivityActions.AdminUserDeleted,
+                $"Usunięto użytkownika {user.UserName} (id: {id})", "User", id);
 
             return NoContent();
         }
@@ -733,6 +754,9 @@ namespace ReShareBlazorApp.Api.Controllers
 
             await _context.SaveChangesAsync();
 
+            await _activityLogger.LogAsync(User, ActivityActions.AdminReviewHidden,
+                $"{(value ? "Ukryto" : "Przywrócono")} opinię (id: {id})", "Review", id);
+
             return Ok();
         }
 
@@ -747,6 +771,9 @@ namespace ReShareBlazorApp.Api.Controllers
 
             _context.Reviews.Remove(review);
             await _context.SaveChangesAsync();
+
+            await _activityLogger.LogAsync(User, ActivityActions.AdminReviewDeleted,
+                $"Usunięto opinię (id: {id})", "Review", id);
 
             return NoContent();
         }

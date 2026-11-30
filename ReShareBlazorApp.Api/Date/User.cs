@@ -17,12 +17,8 @@ namespace ReShareBlazorApp.Api.Date
         [MaxLength(200)]
         public string? AvatarPath { get; set; }
 
-        // Ostrzeżenie dla użytkownika (przechowywane w istniejącej kolumnie PhoneNumber w bazie, aby nie wymagać migracji)
-        [NotMapped]
-        public string? WarningMessage
-        {
-            get => PhoneNumber;
-            set => PhoneNumber = value;
-        }
+        // Ostrzeżenie dla użytkownika - osobna kolumna (wcześniej błędnie współdzieliło PhoneNumber).
+        [MaxLength(1000)]
+        public string? WarningMessage { get; set; }
     }
 }

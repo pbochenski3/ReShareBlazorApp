@@ -53,6 +53,9 @@ namespace ReShareBlazorApp.Api.Controllers
 
             if (follow == null)
             {
+                if (!await _context.Users.AnyAsync(u => u.Id == targetUserId))
+                    return NotFound("Nie znaleziono użytkownika.");
+
                 _context.UserFollows.Add(new UserFollow { FollowerId = currentUserId, FollowingId = targetUserId });
                 await _context.SaveChangesAsync();
 

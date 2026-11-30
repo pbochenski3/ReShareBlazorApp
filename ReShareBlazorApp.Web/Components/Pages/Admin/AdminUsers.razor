@@ -1254,6 +1254,7 @@ else
         try
         {
             int deletedCount = 0;
+            var failures = new List<string>();
             foreach (var id in selectedUserIds.ToList())
             {
                 var (success, error) = await adminApi.DeleteUserAsync(id);
@@ -1261,9 +1262,19 @@ else
                 {
                     deletedCount++;
                 }
+                else
+                {
+                    var name = users?.FirstOrDefault(u => u.Id == id)?.UserName ?? id.ToString();
+                    failures.Add(string.IsNullOrWhiteSpace(error) ? name : $"{name} ({error})");
+                }
             }
 
-            successMessage = $"Pomyślnie usunięto {deletedCount} użytkowników.";
+            if (deletedCount > 0)
+                successMessage = $"Pomyślnie usunięto {deletedCount} użytkowników.";
+
+            if (failures.Count > 0)
+                errorMessage = $"Nie udało się usunąć: {string.Join(", ", failures)}.";
+
             selectedUserIds.Clear();
             showDeleteConfirmation = false;
             await LoadUsers();
@@ -1329,17 +1340,17 @@ else
 
         try
         {
+            // Jeden odczyt całego strumienia (ReadAsync mógł zwrócić tylko część danych).
             using var stream = file.OpenReadStream(MaxAvatarBytes);
-            var buffer = new byte[file.Size];
-            await stream.ReadAsync(buffer);
+            using var memStream = new MemoryStream();
+            await stream.CopyToAsync(memStream);
+            var buffer = memStream.ToArray();
 
             pendingAvatarBytes = buffer;
             pendingAvatarFileName = file.Name;
             pendingAvatarContentType = file.ContentType;
 
-            using var memStream = new MemoryStream();
-            await file.OpenReadStream(MaxAvatarBytes).CopyToAsync(memStream);
-            var base64 = Convert.ToBase64String(memStream.ToArray());
+            var base64 = Convert.ToBase64String(buffer);
             pendingAvatarPreview = $"data:{file.ContentType};base64,{base64}";
             removeAvatarRequested = false;
         }

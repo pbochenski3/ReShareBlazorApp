@@ -27,7 +27,8 @@ public class LockdownController : ControllerBase
     {
         var settings = await _db.LockdownSettings
             .AsNoTracking()
-            .SingleOrDefaultAsync(x => x.Id == 1);
+            .OrderBy(x => x.Id)
+            .FirstOrDefaultAsync();
 
         return new LockdownDTO
         {
@@ -40,8 +41,10 @@ public class LockdownController : ControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Set([FromBody] LockdownDTO dto)
     {
+        // Id to kolumna identity - nie zakładamy konkretnej wartości, bierzemy jedyny (pierwszy) wiersz.
         var settings = await _db.LockdownSettings
-            .SingleOrDefaultAsync(x => x.Id == 1);
+            .OrderBy(x => x.Id)
+            .FirstOrDefaultAsync();
 
         if (settings == null)
         {
@@ -61,7 +64,7 @@ public class LockdownController : ControllerBase
 
         await _activityLogger.LogAsync(User, ActivityActions.AdminLockdownChanged,
             dto.IsLocked ? "Włączono przerwę techniczną" : "Wyłączono przerwę techniczną",
-            "Lockdown", 1);
+            "Lockdown", settings.Id);
 
         return NoContent();
     }

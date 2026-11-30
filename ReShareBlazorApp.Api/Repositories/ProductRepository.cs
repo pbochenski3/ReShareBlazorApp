@@ -24,15 +24,7 @@ namespace ReShareBlazorApp.Api.Repositories
                 await _context.AddAsync(product);
                 await _context.SaveChangesAsync();
 
-                var productsCount = await _context.Products
-                    .CountAsync(p => p.UserId == product.UserId);
-
-                if (productsCount >= 1)
-                    await AwardBadgeIfNeededAsync(product.UserId, "Pierwsze ogłoszenie");
-
-                if (productsCount >= 5)
-                    await AwardBadgeIfNeededAsync(product.UserId, "Aktywny sprzedawca");
-
+                // Odznaki za ogłoszenia (wraz z powiadomieniem) przyznaje ProductService.
                 return true;
             }
             catch (Exception ex)

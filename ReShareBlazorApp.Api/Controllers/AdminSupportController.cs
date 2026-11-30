@@ -171,7 +171,9 @@ namespace ReShareBlazorApp.Api.Controllers
             if (text.Length == 0)
                 return BadRequest(new { message = "Treść odpowiedzi jest wymagana." });
 
+            // IgnoreQueryFilters: ogłoszenie z zgłoszenia mogło zostać już usunięte (soft delete).
             var report = await _context.Reports
+                .IgnoreQueryFilters()
                 .AsNoTracking()
                 .Where(r => r.Id == id)
                 .Select(r => new { r.Id, r.UserId, ProductName = r.Product.Name })

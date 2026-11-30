@@ -175,7 +175,15 @@
         contactModel.Subject = finalSubject;
         isSending = true;
 
-        var success = await contactApi.SendContactMessageAsync(contactModel);
+        bool success;
+        try
+        {
+            success = await contactApi.SendContactMessageAsync(contactModel);
+        }
+        catch (Exception)
+        {
+            success = false;
+        }
 
         if (success)
         {

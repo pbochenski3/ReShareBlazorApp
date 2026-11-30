@@ -50,6 +50,11 @@
                                                     @onclick="() => ShowDeliveryConfirmation(order)">
                                                 Dotarło
                                             </button>
+                                            <button type="button" class="btn btn-sm btn-outline-danger ms-2"
+                                                    disabled="@isUpdating"
+                                                    @onclick="() => ReportNotDeliveredAsync(order)">
+                                                Nie dotarło
+                                            </button>
                                         </div>
                                     }
                                 </article>
@@ -84,7 +89,7 @@
                                         </div>
                                     </div>
 
-                                    @if (sale.Status == PaymentStatus.AwaitingShipment)
+                                    @if (sale.Status == PaymentStatus.AwaitingShipment || sale.Status == PaymentStatus.NotDelivered)
                                     {
                                         <div class="mt-3">
                                             <button type="button" class="btn btn-sm btn-primary"
@@ -236,6 +241,26 @@
         }
     }
 
+    private async Task ReportNotDeliveredAsync(OrderDTO order)
+    {
+        if (isUpdating || order.Status != PaymentStatus.Shipped)
+            return;
+
+        isUpdating = true;
+        message = null;
+        try
+        {
+            if (await PaymentApi.UpdateBuyerStatusAsync(order.Id, PaymentStatus.NotDelivered))
+                order.Status = PaymentStatus.NotDelivered;
+            else
+                message = "Nie udało się zgłosić problemu z dostawą.";
+        }
+        finally
+        {
+            isUpdating = false;
+        }
+    }
+
     private async Task UpdateSellerStatusAsync(OrderDTO sale)
     {
         if (isUpdating)
@@ -283,6 +308,7 @@
         PaymentStatus.AwaitingShipment => "Oczekuje na wysyłkę",
         PaymentStatus.Shipped => "Wysłane",
         PaymentStatus.Delivered => "Dostarczone",
+        PaymentStatus.NotDelivered => "Nie dotarło",
         PaymentStatus.Failed => "Płatność nieudana",
         PaymentStatus.Cancelled => "Anulowane",
         PaymentStatus.Refunded => "Zwrot środków",
@@ -294,7 +320,7 @@
         PaymentStatus.Paid or PaymentStatus.Delivered => "text-bg-success",
         PaymentStatus.AwaitingShipment or PaymentStatus.Shipped => "text-bg-primary",
         PaymentStatus.Pending => "text-bg-warning",
-        PaymentStatus.Failed or PaymentStatus.Cancelled => "text-bg-danger",
+        PaymentStatus.Failed or PaymentStatus.Cancelled or PaymentStatus.NotDelivered => "text-bg-danger",
         _ => "text-bg-secondary"
     };
 

@@ -100,9 +100,6 @@ namespace ReShareBlazorApp.Api.Date
 
             builder.Entity<UserFollow>()
                 .HasKey(f => new { f.FollowerId, f.FollowingId });
-			builder.Entity<UserFollow>()
-				.HasKey(f => new { f.FollowerId, f.FollowingId });
-
 			builder.Entity<Product>()
 				.HasQueryFilter(p => !p.isDeleted);
 
@@ -183,6 +180,7 @@ namespace ReShareBlazorApp.Api.Date
 
 				entity.Property(f => f.AddedAt)
 					.HasColumnType("datetime2");
+			});
 
 				builder.Entity<Review>()
 					.HasIndex(r => new { r.ProductId, r.UserId })
@@ -239,7 +237,6 @@ namespace ReShareBlazorApp.Api.Date
                         .HasForeignKey(p => p.ProductId)
                         .OnDelete(DeleteBehavior.NoAction);
                 });
-            });
         }
 	}
 }

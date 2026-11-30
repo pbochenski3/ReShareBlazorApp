@@ -722,6 +722,8 @@
         isTogglingFavorite = false;
         currentUserIdInt = null;
         editingReviewId = null;
+        purchaseMessage = null;
+        productUnavailable = false;
 
         var authState = await AuthStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
@@ -1198,6 +1200,8 @@
                 var result = await productApi.DeleteProductAsync(Product.ProductId, currentUserIdInt.Value);
                 if (result == "Ogłoszenie zostało usunięte!")
                     Navigation.NavigateTo("/");
+                else
+                    notify.AddNotification("Ogłoszenie", result);
             }
         }
         finally
@@ -1221,6 +1225,8 @@
                 var result = await productApi.MarkAsSoldAsync(Product.ProductId, currentUserIdInt.Value);
                 if (result == "Ogłoszenie zostało oznaczone jako sprzedane!")
                     Navigation.NavigateTo("/");
+                else
+                    notify.AddNotification("Ogłoszenie", result);
             }
         }
         finally
@@ -1236,6 +1242,7 @@
         ProductCondition.LikeNew => "Jak nowy",
         ProductCondition.Good => "Dobry",
         ProductCondition.Fair => "Dostateczny",
+        ProductCondition.Damaged => "Uszkodzony",
         _ => "Nieznany"
     };
 

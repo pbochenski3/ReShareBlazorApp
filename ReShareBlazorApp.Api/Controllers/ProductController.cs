@@ -172,6 +172,12 @@ namespace ReShareBlazorApp.Api.Controllers
          [FromQuery] int? userId = null,
          [FromQuery] ProductType? type = null)
         {
+            // Endpoint jest publiczny: number <= 0 oznaczało "wszystko" bez limitu.
+            // Zostawiamy to zachowanie, ale z górnym limitem ochronnym.
+            const int MaxProducts = 1000;
+            if (number <= 0 || number > MaxProducts)
+                number = MaxProducts;
+
             var products = await _productService.GetProductsAsync(
                 number,
                 category,

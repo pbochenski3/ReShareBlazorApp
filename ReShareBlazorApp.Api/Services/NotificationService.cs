@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.SignalR;
+﻿using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using ReShareBlazorApp.Api.Date;
 using ReShareBlazorApp.Api.Hubs;
@@ -275,8 +275,22 @@ namespace ReShareBlazorApp.Api.Services
             if (currentWord.Length > 0)
                 words.Add(currentWord.ToString());
 
-            return words.ToHashSet(StringComparer.Ordinal);
+            // Pomijamy krótkie i pospolite słowa ("na", "do", "dla"...), żeby nie powstawały
+            // fałszywe dopasowania ogłoszeń na podstawie jednego wspólnego spójnika.
+            return words
+                .Where(word => word.Length >= MinWordLength && !StopWords.Contains(word))
+                .ToHashSet(StringComparer.Ordinal);
         }
+
+        private const int MinWordLength = 3;
+
+        private static readonly HashSet<string> StopWords = new(StringComparer.Ordinal)
+        {
+            "dla", "oraz", "albo", "lub", "ale", "przy", "pod", "nad", "przed", "bez",
+            "jak", "nowy", "nowa", "nowe", "stary", "stara", "stare", "uzywany", "uzywana", "uzywane",
+            "sprzedam", "oddam", "kupie", "szukam", "daje", "mam", "chce", "tanio", "okazja",
+            "the", "and", "for", "with"
+        };
 
         private static string Limit(string value, int maxLength) =>
             value.Length <= maxLength ? value : value[..maxLength];

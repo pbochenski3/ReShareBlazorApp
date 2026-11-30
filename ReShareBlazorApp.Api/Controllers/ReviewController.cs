@@ -162,7 +162,7 @@ namespace ReShareBlazorApp.Api.Controllers
 
             var writtenReviewsCount = await _context.Reviews
                 .CountAsync(r =>
-                    r.AuthorName == authorName &&
+                    r.UserId == userId &&
                     !r.IsHidden);
 
             if (writtenReviewsCount >= 10)

@@ -45,7 +45,8 @@ namespace ReShareBlazorApp.Api.Controllers
                 stripeEvent = EventUtility.ConstructEvent(
                     json,
                     signature,
-                    webhookSecret);
+                    webhookSecret,
+                    throwOnApiVersionMismatch: false);
             }
             catch (StripeException)
             {

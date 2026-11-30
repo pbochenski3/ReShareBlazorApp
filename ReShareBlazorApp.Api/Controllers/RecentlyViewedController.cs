@@ -134,7 +134,13 @@ public class RecentlyViewedController : ControllerBase
 				ExpiresAt = x.Product.ExpiresAt,
 				Type = x.Product.Type,
 				Category = x.Product.Category,
+				Condition = x.Product.Condition,
 				UserId = x.Product.UserId,
+				ImageIds = x.Product.Images
+					.OrderBy(i => i.SortOrder)
+					.ThenBy(i => i.Id)
+					.Select(i => i.Id)
+					.ToList(),
 				AddedBy = x.Product.user.UserName ?? string.Empty
 			})
 			.ToListAsync(cancellationToken);

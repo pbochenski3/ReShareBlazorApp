@@ -43,6 +43,7 @@ namespace ReShareBlazorApp.Api.Services
                 string.IsNullOrWhiteSpace(product.Description) ||
                 product.Description.Trim().Length > 5000 ||
                 (product.Type == ProductType.Sell && product.Price < 2m) ||
+                product.Price < 0 ||
                  product.Price > 100000 ||
                 !Enum.IsDefined(product.Type) ||
                 !Enum.IsDefined(product.Category) ||
@@ -99,7 +100,8 @@ namespace ReShareBlazorApp.Api.Services
                     Name = product.Name,
                     Description = product.Description,
                      Price = product.Price,
-                    AddedAt = product.AddedAt,
+                    // Data dodania ustalana przez serwer - nie ufamy wartości z klienta.
+                    AddedAt = DateTime.UtcNow,
                     ExpiresAt = product.ExpiresAt,
                     Category = product.Category,
                     Condition = product.Condition,
@@ -226,6 +228,7 @@ namespace ReShareBlazorApp.Api.Services
                 AddedAt = p.AddedAt,
                 ExpiresAt = p.ExpiresAt,
                 Category = p.Category,
+                Condition = p.Condition,
                 City = p.City,
                 Type = p.Type,
                 UserId = p.UserId,
@@ -289,9 +292,11 @@ namespace ReShareBlazorApp.Api.Services
                 string.IsNullOrWhiteSpace(product.City) ||
                 product.City.Trim().Length > 60 ||
                   (product.Type == ProductType.Sell && product.Price < 2m) ||
+                  product.Price < 0 ||
                   product.Price > 100000 ||
                 !Enum.IsDefined(product.Type) ||
                 !Enum.IsDefined(product.Category) ||
+                !Enum.IsDefined(product.Condition) ||
                 product.ExpiresAt <= DateTime.UtcNow)
             {
                 return false;

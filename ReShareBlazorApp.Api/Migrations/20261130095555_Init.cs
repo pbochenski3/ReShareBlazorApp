@@ -78,6 +78,7 @@ namespace ReShareBlazorApp.Api.Migrations
                     City = table.Column<string>(type: "nvarchar(60)", maxLength: 60, nullable: true),
                     Bio = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: true),
                     AvatarPath = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    WarningMessage = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
                     UserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     NormalizedUserName = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),
                     Email = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true),

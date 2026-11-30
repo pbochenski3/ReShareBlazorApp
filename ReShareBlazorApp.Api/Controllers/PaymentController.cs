@@ -12,9 +12,9 @@ using Stripe.Checkout;
 
 namespace ReShareBlazorApp.Api.Controllers
 {
+    [ApiController]
     [Route("api/payments")]
     [Authorize]
-
     public class PaymentController : ControllerBase
     {
         private readonly ReshareDbContext _context;
@@ -87,18 +87,18 @@ namespace ReShareBlazorApp.Api.Controllers
                 if(string.IsNullOrWhiteSpace(frontendUrl))
                     throw new InvalidOperationException(
                       "Frontend:BaseUrl nie jest skonfigurowany.");
-                var sesion = await _stripe.CreateCheckoutSessionAsync(
+                var session = await _stripe.CreateCheckoutSessionAsync(
                     payment.Id,
                     amountInGrosze,
                     product.Name,
                     $"{frontendUrl}/payment/success?session_id={{CHECKOUT_SESSION_ID}}",
                     $"{frontendUrl}/payment/cancel?product_id={product.Id}",
                     payment.StripeIdempotencyKey!);
-                payment.StripeSessionId = sesion.Id;
+                payment.StripeSessionId = session.Id;
                 await _context.SaveChangesAsync();
                 return Ok(new
                 {
-                    checkoutUrl = sesion.Url
+                    checkoutUrl = session.Url
                 });
             }
             catch
@@ -174,9 +174,20 @@ namespace ReShareBlazorApp.Api.Controllers
             if (payment == null)
                 return NotFound("Płatność nie istnieje.");
 
+            // Płatność została już potwierdzona (np. przez webhook albo wcześniejsze odświeżenie
+            // strony) - nie wolno cofać statusu zamówienia (np. z "Wysłane" na "Oczekuje na wysyłkę").
+            if (payment.Status is PaymentStatus.AwaitingShipment
+                or PaymentStatus.Shipped
+                or PaymentStatus.Delivered
+                or PaymentStatus.NotDelivered)
+            {
+                return Ok(new { paid = true });
+            }
+
             if (payment.Status == PaymentStatus.Paid)
             {
                 payment.Status = PaymentStatus.AwaitingShipment;
+                payment.PaidAt ??= DateTime.UtcNow;
                 await _context.SaveChangesAsync();
                 return Ok(new { paid = true });
             }
@@ -351,8 +362,9 @@ namespace ReShareBlazorApp.Api.Controllers
             if (payment == null)
                 return NotFound("Nie znaleziono zamówienia.");
 
+            // Kupujący może potwierdzić dostawę albo zgłosić, że przesyłka nie dotarła.
             if (payment.Status != PaymentStatus.Shipped ||
-                status != PaymentStatus.Delivered)
+                status is not (PaymentStatus.Delivered or PaymentStatus.NotDelivered))
                 return BadRequest("Nieprawidłowa zmiana statusu dostawy.");
 
             payment.Status = status;

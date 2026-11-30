@@ -226,11 +226,16 @@ else
     public ProductModel productModel { get; set; } = new();
 
     private bool IsEditMode => ProductId.HasValue;
+    private int? loadedProductId;
 
     protected override async Task OnParametersSetAsync()
     {
-        if (!ProductId.HasValue)
+        // Ładujemy dane tylko przy zmianie ogłoszenia - inaczej każde odświeżenie
+        // parametrów nadpisywałoby to, co użytkownik już wpisał w formularzu.
+        if (!ProductId.HasValue || loadedProductId == ProductId)
             return;
+
+        loadedProductId = ProductId;
 
         var product = await productService.GetProductByIdAsync(ProductId.Value);
         if (product != null)
@@ -244,6 +249,7 @@ else
                 Category = product.Category,
                 City = product.City,
                 Type = product.Type,
+                Condition = product.Condition,
                 UserId = product.UserId
             };
             isSelected = true;

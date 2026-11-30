@@ -110,7 +110,6 @@ namespace ReShareBlazorApp.Api.Services
                 user.Id);
 
             await _badgeService.AwardBadgeAsync(user.Id, "Pierwsze koty za płoty");
-            await _badgeService.AwardBadgeAsync(user.Id, "Nowy użytkownik");
 
             return new RegisterResponse
             {
@@ -157,7 +156,7 @@ namespace ReShareBlazorApp.Api.Services
                 key,
                 SecurityAlgorithms.HmacSha256
                 );
-            var expiresAt = DateTime.Now.AddMinutes(
+            var expiresAt = DateTime.UtcNow.AddMinutes(
                 Convert.ToDouble(_configuration["Jwt:ExpireMinutes"])
                 );
             var token = new JwtSecurityToken(
