@@ -337,9 +337,8 @@
 .admin-actions-group { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
 
 .admin-btn { padding: 7px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);
-    background: #fff; font: inherit; font-weight: 600; cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
-    background: #fff; font: inherit; font-weight: 600; cursor: pointer; transition: background .15s ease, opacity .15s ease; }
-    background: #fff; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
+    background: #fff; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease; }
 .admin-btn:hover { background: var(--gray); }
 .admin-btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); display: inline-flex; align-items: center; gap: 8px; }
 .admin-btn-primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); color: #fff; }

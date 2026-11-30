@@ -22,14 +22,28 @@
 
         </div>
 
-        <div class="looking-for-grid">
+        @if (!loaded)
+        {
+            <p class="home-empty">Ładowanie ogłoszeń...</p>
+        }
+        else if (LookingForProducts.Count == 0)
+        {
+            <div class="home-empty">
+                <strong>Nie dodano jeszcze ogłoszeń „Szukam”</strong>
+                <span>Szukasz biletu, noclegu lub usługi? Dodaj pierwsze ogłoszenie.</span>
+            </div>
+        }
+        else
+        {
+            <div class="looking-for-grid">
 
-            @foreach (var product in LookingForProducts)
-            {
-                <LookingForCard Product="product" />
-            }
+                @foreach (var product in LookingForProducts)
+                {
+                    <LookingForCard Product="product" />
+                }
 
-        </div>
+            </div>
+        }
 
     </div>
 
@@ -39,16 +53,26 @@
 
     private List<ProductDTO> LookingForProducts = new();
 
+    private bool loaded;
+
     protected override async Task OnInitializedAsync()
     {
-        var products =
-            await productApi.GetProductsAsync();
+        try
+        {
+            var products =
+                await productApi.GetProductsAsync() ?? new List<ProductDTO>();
 
-        LookingForProducts = products
-            .Where(x => x.Type == ProductType.LookingFor)
-            .OrderByDescending(x => x.AddedAt)
-            .Take(3)
-            .ToList();
+            LookingForProducts = products
+                .Where(x => x.Type == ProductType.LookingFor)
+                .OrderByDescending(x => x.AddedAt)
+                .Take(3)
+                .ToList();
+        }
+        catch
+        {
+            LookingForProducts = new();
+        }
+        loaded = true;
     }
 
 }
