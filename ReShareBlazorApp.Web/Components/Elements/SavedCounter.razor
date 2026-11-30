@@ -7,10 +7,19 @@
 
 <section class="home-section home-section-alt">
     <div class="home-container">
+        @if (stats.TotalCompleted == 0)
+        {
+            <div class="home-empty">
+                <strong>Nie zakończono jeszcze żadnych transakcji</strong>
+                <span>Tu pojawi się licznik rzeczy, które dzięki PODAJ DALEJ nie poszły na marne.</span>
+            </div>
+        }
+        else
+        {
         <div class="saved-counter">
 
             <div class="saved-counter-main">
-                <p class="saved-counter-label">Dzięki ODDAJ DALEJ odratowano już</p>
+                <p class="saved-counter-label">Dzięki PODAJ DALEJ odratowano już</p>
                 <p class="saved-counter-number">@DisplayedNumber</p>
                 <p class="saved-counter-sub">biletów, rezerwacji i usług, które nie poszły na marne</p>
             </div>
@@ -21,6 +30,7 @@
             </a>
 
         </div>
+        }
     </div>
 </section>
 
