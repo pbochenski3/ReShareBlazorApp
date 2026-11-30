@@ -1,5 +1,5 @@
 /* =====================================================
-   ODDAJ DALEJ – style całej strony
+   PODAJ DALEJ – style całej strony
    Spis: 1 Zmienne · 2 Baza · 3 Przyciski i pola · 4 Navbar
          5 Strona główna (landing) · 6 Karty ogłoszeń
          7 Podstrony i Odkrywaj · 8 Wiadomości · 9 Profil
@@ -5466,18 +5466,18 @@ textarea.details-report-input {
 .notification-nav-item { position: relative; }
 .notification-center { position: relative; display: inline-flex; align-items: center; }
 .notification-bell {
-    position: relative; display: inline-flex; align-items: center; justify-content: center;
-    width: 42px; height: 42px; border: 0; border-radius: 50%;
-    background: transparent; color: var(--ink, #172033); cursor: pointer;
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 8px 16px; border: 0; border-radius: var(--pill, 999px);
+    background: transparent; color: var(--muted, #5b6678);
+    font: inherit; font-weight: 500; line-height: 1.5; white-space: nowrap; cursor: pointer;
     transition: background .18s ease, color .18s ease;
 }
-.notification-bell:hover { background: var(--gray, #f1f5f5); color: var(--brand, #097171); }
-.notification-bell svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.notification-bell:hover { background: var(--gray, #f1f5f5); color: var(--ink, #172033); }
+.notification-bell svg { flex: 0 0 auto; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .notification-bell-count {
-    position: absolute; top: 0; right: -2px; min-width: 18px; height: 18px;
-    padding: 0 4px; display: grid; place-items: center; border-radius: 20px;
-    background: #d94841; color: white; font-size: 10px; font-weight: 800;
-    border: 2px solid white;
+    min-width: 20px; height: 20px; padding: 0 6px; display: inline-grid; place-items: center;
+    border-radius: 20px; background: #d94841; color: #fff;
+    font-size: 11px; font-weight: 800; line-height: 1;
 }
 .notification-dropdown {
     position: absolute; z-index: 500; top: calc(100% + 12px); right: -10px;
