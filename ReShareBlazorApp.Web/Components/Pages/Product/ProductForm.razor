@@ -9,8 +9,6 @@
 @using ReShareBlazorApp.Web.ApiServices
 @using ReShareBlazorApp.Web.Models
 @using ReShareBlazorApp.Shared.DTOs
-@inject IJSRuntime JS
-@inject IHttpClientFactory HttpClientFactory
 @inject ProductApiService productService
 @inject NotificationService notify
 
@@ -79,11 +77,18 @@
 
                 <div class="product-field">
                     <label>Miejscowość</label>
-                    <label class="product-input">
-                        @(string.IsNullOrEmpty(productModel.City)
-                            ? "Pobieranie miejscowości..."
-                            : productModel.City)
-                    </label>
+                    <input @bind="productModel.City"
+                           @bind:event="oninput"
+                           @bind:after="SearchLocationsAsync"
+                           class="product-input"
+                           list="product-location-suggestions"
+                           placeholder="Wpisz miejscowość, np. Kraków" />
+                    <datalist id="product-location-suggestions">
+                        @foreach (var location in suggestedLocations)
+                        {
+                            <option value="@location.Name"></option>
+                        }
+                    </datalist>
                     <ValidationMessage For="@(() => productModel.City)" />
                 </div>
 
@@ -266,47 +271,18 @@ else
     private bool isSubmitting;
 
     
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    private List<LocationDTO> suggestedLocations = new();
+
+    private async Task SearchLocationsAsync()
     {
-        if (firstRender && !IsEditMode && string.IsNullOrEmpty(productModel.City))
+        if (string.IsNullOrWhiteSpace(productModel.City) || productModel.City.Trim().Length < 2)
         {
-            try
-            {
-                using var timeout = new CancellationTokenSource(
-                    TimeSpan.FromSeconds(15));
-
-                var location = await JS.InvokeAsync<LocationResult>(
-                    "getUserLocation",
-                    timeout.Token);
-
-                if (location != null)
-                {
-                    productModel.City = await GetCityAsync(
-                        location.Latitude,
-                        location.Longitude);
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                notify.AddNotification(
-                    "Lokalizacja",
-                    "Przekroczono czas oczekiwania na lokalizację.");
-            }
-            catch (JSException)
-            {
-                notify.AddNotification(
-                    "Lokalizacja",
-                    "Nie udało się pobrać lokalizacji. Sprawdź uprawnienia przeglądarki.");
-            }
-            catch (Exception)
-            {
-                notify.AddNotification(
-                    "Lokalizacja",
-                    "Nie udało się ustalić miejscowości.");
-            }
-
-            StateHasChanged();
+            suggestedLocations.Clear();
+            return;
         }
+
+        suggestedLocations = await productService.SearchLocationsAsync(
+            productModel.City.Trim());
     }
 
 
@@ -314,6 +290,9 @@ else
     {
         if (isSubmitting)
             return;
+
+        if (productModel.Type == ProductType.GiveAway)
+            productModel.Price = 0m;
 
         isSubmitting = true;
         try
@@ -446,27 +425,5 @@ else
             _ => condition.ToString()
         };
     }
-
-    private async Task<string> GetCityAsync(double latitude, double longitude)
-    {
-        using var http = HttpClientFactory.CreateClient();
-
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("ReShareBlazorApp/1.0");
-
-        var url = $"https://nominatim.openstreetmap.org/reverse?lat={latitude.ToString(System.Globalization.CultureInfo.InvariantCulture)}&lon={longitude.ToString(System.Globalization.CultureInfo.InvariantCulture)}&format=jsonv2&addressdetails=1";
-
-        var response = await http.GetStringAsync(url);
-
-        using var json = System.Text.Json.JsonDocument.Parse(response);
-
-        var address = json.RootElement.GetProperty("address");
-
-        foreach (var field in new[] { "city", "town", "village", "hamlet" })
-        {
-            if (address.TryGetProperty(field, out var value))
-                return value.GetString() ?? "";
-        }
-
-        return "";
-    }
 }
+

@@ -38,7 +38,9 @@ namespace ReShareBlazorApp.Web.ApiServices
             {
                 Name = productModel.Name,
                 Description = productModel.Description,
-                Price = productModel.Price,
+                Price = productModel.Type == ProductType.GiveAway
+                    ? 0m
+                    : productModel.Price,
                 ExpiresAt = productModel.ExpiresAt,
                 Category = productModel.Category,
                 Condition = productModel.Condition,
@@ -96,7 +98,9 @@ namespace ReShareBlazorApp.Web.ApiServices
                 {
                     Name = productModel.Name,
                     Description = productModel.Description,
-                    Price = productModel.Price,
+                    Price = productModel.Type == ProductType.GiveAway
+                        ? 0m
+                        : productModel.Price,
                     ExpiresAt = productModel.ExpiresAt,
                     Category = productModel.Category,
                     City = productModel.City,
@@ -210,6 +214,23 @@ namespace ReShareBlazorApp.Web.ApiServices
             return await response.Content.ReadFromJsonAsync<ProductDTO>();
         }
 
+        public async Task<List<LocationDTO>> SearchLocationsAsync(string query)
+        {
+            if (string.IsNullOrWhiteSpace(query) || query.Trim().Length < 2)
+                return new List<LocationDTO>();
+
+            try
+            {
+                var url = $"api/product/searchLocations?query={Uri.EscapeDataString(query.Trim())}";
+                return await _httpClient.GetFromJsonAsync<List<LocationDTO>>(url)
+                    ?? new List<LocationDTO>();
+            }
+            catch
+            {
+                return new List<LocationDTO>();
+            }
+        }
+
         public async Task<CompletedStatsDTO> GetCompletedStatsAsync()
         {
             try
@@ -307,22 +328,6 @@ namespace ReShareBlazorApp.Web.ApiServices
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             return request;
         }
-
-        public async Task<List<LocationDTO>> SearchLocationsAsync(string query)
-        {
-            if (string.IsNullOrWhiteSpace(query))
-                return new List<LocationDTO>();
-
-            var url = $"api/product/searchLocations?query={Uri.EscapeDataString(query)}";
-
-            using var response = await _httpClient.GetAsync(url);
-
-            response.EnsureSuccessStatusCode();
-
-            return await response.Content.ReadFromJsonAsync<List<LocationDTO>>()
-                ?? new List<LocationDTO>();
-        }
-
 
         private static async Task<string> ReadApiMessageAsync(HttpResponseMessage response)
         {

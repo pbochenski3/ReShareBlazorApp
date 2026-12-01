@@ -12,7 +12,7 @@ using ReShareBlazorApp.Api.Date;
 namespace ReShareBlazorApp.Api.Migrations
 {
     [DbContext(typeof(ReshareDbContext))]
-    [Migration("20261130095555_Init")]
+    [Migration("20261201062115_Init")]
     partial class Init
     {
         /// <inheritdoc />

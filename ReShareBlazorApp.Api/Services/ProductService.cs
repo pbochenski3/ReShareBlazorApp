@@ -37,6 +37,9 @@ namespace ReShareBlazorApp.Api.Services
 
         public async Task<int?> AddProductAsync(ProductDTO product)
         {
+            if (product?.Type == ProductType.GiveAway)
+                product.Price = 0m;
+
             if (product == null ||
                 string.IsNullOrWhiteSpace(product.Name) ||
                 product.Name.Trim().Length is < 3 or > 50 ||
@@ -284,6 +287,9 @@ namespace ReShareBlazorApp.Api.Services
             int userId,
             ProductUpdateDTO product)
         {
+            if (product?.Type == ProductType.GiveAway)
+                product.Price = 0m;
+
             if (product == null ||
                 string.IsNullOrWhiteSpace(product.Name) ||
                 product.Name.Trim().Length is < 3 or > 50 ||
